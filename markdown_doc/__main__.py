@@ -1,5 +1,5 @@
 """
-Generate Markdown documentation from Python code
+Generate Markdown documentation from Python code.
 
 Copyright 2024-2026, Levente Hunyadi
 
@@ -9,7 +9,6 @@ Copyright 2024-2026, Levente Hunyadi
 import argparse
 import importlib
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
 
@@ -18,7 +17,6 @@ from .generator import MarkdownAnchorStyle, MarkdownOptions, PartitionStrategy, 
 from .import_util import import_modules
 
 
-@dataclass
 class ProgramArgs(argparse.Namespace):
     directory: list[Path]
     module: list[str]
@@ -87,8 +85,7 @@ try:
 
             modules.extend(import_modules(root_dir, directory))
     if args.module:
-        for module in args.module:
-            modules.append(importlib.import_module(module))
+        modules.extend(importlib.import_module(module) for module in args.module)
 
     options = MarkdownOptions(anchor_style=args.anchor_style)
 

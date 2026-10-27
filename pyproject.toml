@@ -27,6 +27,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: 3 :: Only",
     "Topic :: Documentation",
     "Topic :: Text Processing :: Markup :: Markdown",
@@ -34,20 +35,36 @@ classifiers = [
     "Typing :: Typed"
 ]
 dependencies = [
-    "docsource >= 0.1"
+    "docsource >= 0.1",
+    "typing_extensions >= 4.16; python_version < '3.15'"
 ]
 dynamic = ["version"]
 
 [project.optional-dependencies]
 dev = [
-    "build >= 1.4",
-    "mypy >= 1.19",
-    "ruff >= 0.15"
+    "build >= 1.6",
+    "mypy >= 2.4",
+    "ruff >= 0.17"
 ]
 
 [project.urls]
 "Homepage" = "https://github.com/hunyadi/markdown_doc"
 "Source" = "https://github.com/hunyadi/markdown_doc"
+
+[tool.mypy]
+check_untyped_defs = true
+disallow_untyped_calls = true
+disallow_untyped_decorators = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+show_column_numbers = true
+strict = true
+strict_bytes = true
+strict_equality = true
+warn_redundant_casts = true
+warn_return_any = true
+warn_unreachable = true
+warn_unused_ignores = true
 
 [tool.setuptools]
 include-package-data = true
@@ -64,4 +81,5 @@ version = { attr = "markdown_doc.__version__" }
 line-length = 160
 
 [tool.ruff.lint]
-select = ["E", "F", "B", "I", "Q"]
+select = ["B", "C4", "D205", "D400", "E", "F", "I", "ISC", "PERF", "Q", "TID", "UP", "W"]
+ignore = ["UP015"]

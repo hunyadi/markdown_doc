@@ -1,5 +1,5 @@
 """
-Generate Markdown documentation from Python code
+Generate Markdown documentation from Python code.
 
 Copyright 2024-2026, Levente Hunyadi
 
@@ -13,15 +13,17 @@ import os
 import re
 import sys
 import typing
+from collections.abc import Callable
 from dataclasses import dataclass, field, is_dataclass
 from enum import Enum
 from pathlib import Path
 from types import FunctionType, MethodType, ModuleType
-from typing import Any, Callable, NewType, TypeGuard
+from typing import Any, NewType, TypeGuard
 
-from docsource.docstring import DocstringSeeAlso, check_docstring, parse_type
+from docsource.docstring import DocstringSeeAlso, SupportsDoc, check_docstring, parse_type
 from docsource.enumeration import enum_labels
 from docsource.inspection import get_module_classes, get_module_functions, is_type_enum
+from typing_extensions import TypeForm
 
 from .formatter import TypeFormatter, TypeFormatterOptions
 from .resolver import ClassResolver, MemberFunctionResolver, MemberResolver, ModuleFunctionResolver, ModuleResolver, Resolver
@@ -124,7 +126,7 @@ def quote_value(value: Any) -> str:
 
 
 def type_name(tp: NewType | type[Any]) -> str:
-    return tp.__name__  # type: ignore[union-attr]
+    return tp.__name__
 
 
 def safe_name(name: str) -> str:
@@ -220,7 +222,7 @@ class ObjectKind(enum.Enum):
     "Group for modules."
 
 
-ObjectType = type | CallableType
+ObjectType = type[Any] | CallableType
 
 
 def object_kind(cls: ObjectType | ModuleType) -> ObjectKind:
@@ -390,7 +392,8 @@ def is_private(cls: ObjectType) -> bool:
 def is_documented(cls: ObjectType) -> bool:
     "True if the class or function has a doc-string description."
 
-    return parse_type(cls).full_description is not None
+    # safe cast: both classes and functions support doc-strings
+    return parse_type(typing.cast(SupportsDoc, cls)).full_description is not None
 
 
 class MarkdownWriter:
@@ -487,7 +490,7 @@ class MarkdownTypeFormatter:
             context=module, options=TypeFormatterOptions(type_transform=type_transform, value_transform=quote_value, auxiliary_types=auxiliary_types)
         )
 
-    def type_to_markdown(self, data_type: Any) -> str:
+    def type_to_markdown(self, data_type: TypeForm[Any]) -> str:
         "Emits a safe Markdown string for a data type."
 
         return self.formatter.python_type_to_str(data_type).replace("[[", "[&#x200B;[").replace("]]", "]&#x200B;]")

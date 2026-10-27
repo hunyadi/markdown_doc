@@ -1,5 +1,5 @@
 """
-Generate Markdown documentation from Python code
+Generate Markdown documentation from Python code.
 
 Copyright 2024-2026, Levente Hunyadi
 
@@ -11,7 +11,9 @@ import typing
 from collections.abc import Callable
 from dataclasses import dataclass
 from types import ModuleType, UnionType
-from typing import Any, ForwardRef, Literal, NewType, ParamSpec, TypeVar, Union
+from typing import Any, ForwardRef, Literal, NewType, ParamSpec, TypeGuard, TypeVar, Union, overload
+
+from typing_extensions import TypeForm
 
 if sys.version_info >= (3, 11):
     from typing import LiteralString as LiteralString
@@ -20,8 +22,10 @@ else:
     from typing_extensions import LiteralString as LiteralString
     from typing_extensions import Self as Self
 
+T = TypeVar("T")
 
-def is_union_type(tp: Any) -> bool:
+
+def is_union_type(tp: TypeForm[Any]) -> TypeGuard[TypeForm[UnionType]]:
     """
     `True` if `tp` is a union type such as `A | B` or `Union[A, B]`.
     """
@@ -30,7 +34,7 @@ def is_union_type(tp: Any) -> bool:
     return origin is Union or origin is UnionType
 
 
-def is_optional_type(tp: Any) -> bool:
+def is_optional_type(tp: TypeForm[Any]) -> TypeGuard[TypeForm[Any | None]]:
     """
     `True` if `tp` is an optional type such as `T | None`, `Optional[T]` or `Union[T, None]`.
     """
@@ -38,36 +42,46 @@ def is_optional_type(tp: Any) -> bool:
     return is_union_type(tp) and any(a is type(None) for a in typing.get_args(tp))
 
 
-def evaluate_type(typ: Any, module: ModuleType) -> Any:
+@overload
+def evaluate_type(typ: ForwardRef | str, module: ModuleType) -> TypeForm[Any]: ...
+
+
+@overload
+def evaluate_type(typ: TypeForm[T], module: ModuleType) -> TypeForm[T]: ...
+
+
+def evaluate_type(typ: TypeForm[T] | ForwardRef | str, module: ModuleType) -> TypeForm[T]:
     """
     Evaluates a forward reference type.
 
-    :param typ: The type to convert, typically a dataclass member type.
+    :param typ: The type to convert, typically a data class member type.
     :param module: The context for the type, i.e. the module in which the member is defined.
     :returns: The evaluated type.
     """
 
+    result: TypeForm[T]
     if isinstance(typ, str):
         # evaluate data-class field whose type annotation is a string
-        return eval(typ, module.__dict__, locals())
-    if isinstance(typ, ForwardRef):
+        result = eval(typ, module.__dict__, locals())
+    elif isinstance(typ, ForwardRef):
         if sys.version_info >= (3, 14):
-            return typing.evaluate_forward_ref(typ, owner=module)
+            result = typing.evaluate_forward_ref(typ, owner=module)
         elif sys.version_info >= (3, 13):
-            return typ._evaluate(
+            result = typ._evaluate(  # type: ignore[assignment]
                 module.__dict__,
                 locals(),
                 type_params=(),
                 recursive_guard=frozenset(),
             )
         else:
-            return typ._evaluate(
+            result = typ._evaluate(  # type: ignore[assignment]
                 module.__dict__,
                 locals(),
                 recursive_guard=frozenset(),
             )
     else:
-        return typ
+        result = typ
+    return result
 
 
 @dataclass(kw_only=True)
@@ -132,7 +146,7 @@ class TypeFormatter:
         else:
             return repr(value)
 
-    def union_to_str(self, data_type_args: tuple[Any, ...]) -> str:
+    def union_to_str(self, data_type_args: tuple[TypeForm[Any], ...]) -> str:
         """
         Emits a union of types as a string.
 
@@ -167,21 +181,21 @@ class TypeFormatter:
 
         return self.python_type_to_str(evaluate_type(name, self.context))
 
-    def plain_type_to_str(self, data_type: Any) -> str:
+    def plain_type_to_str(self, data_type: TypeForm[Any]) -> str:
         "Returns the string representation of a Python type without metadata."
 
-        if data_type is Self:
-            return "Self"
+        if data_type is Self:  # type: ignore[comparison-overlap]
+            return "Self"  # type: ignore[unreachable]
         elif data_type is LiteralString:
             return "LiteralString"
         elif isinstance(data_type, ForwardRef):
             # forward reference, e.g. `Optional[ForwardRef('MyClass')]`
-            return self._named_reference_to_str(data_type.__forward_arg__)
+            return self._named_reference_to_str(data_type.__forward_arg__)  # type: ignore[unreachable]
         elif isinstance(data_type, str):
             # unevaluated string annotation, e.g. a bare data-class field type `field: MyClass`
-            return self._named_reference_to_str(data_type)
+            return self._named_reference_to_str(data_type)  # type: ignore[unreachable]
         elif isinstance(data_type, (ParamSpec, TypeVar)):
-            return data_type.__name__
+            return data_type.__name__  # type: ignore[unreachable]
 
         origin = typing.get_origin(data_type)
         if origin is not None:
@@ -217,19 +231,19 @@ class TypeFormatter:
         if self.options.type_transform is not None:
             return self.options.type_transform(data_type)
         else:
-            return data_type.__name__  # type: ignore[union-attr]
+            return data_type.__name__
 
-    def python_type_to_str(self, data_type: Any) -> str:
+    def python_type_to_str(self, data_type: TypeForm[Any] | None) -> str:
         "Returns the string representation of a Python type."
 
         if data_type is None or data_type is type(None):
             return "None"
-        elif data_type is Ellipsis or data_type is type(Ellipsis):
+        elif data_type is Ellipsis or data_type is type(Ellipsis):  # type: ignore[comparison-overlap]  # pyright: ignore[reportUnnecessaryComparison]
             return "..."
         elif data_type is Any:
             return "Any"
         elif isinstance(data_type, list):  # e.g. in `Callable[[bool, int], str]`
-            callable_args = typing.cast(list[Any], data_type)  # type: ignore[redundant-cast]
+            callable_args = typing.cast(list[TypeForm[Any]], data_type)  # type: ignore[unreachable]
             items = ", ".join(self.python_type_to_str(item) for item in callable_args)
             return f"[{items}]"
 

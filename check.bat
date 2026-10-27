@@ -6,13 +6,14 @@ set PYTHON_311="C:\Program Files\Python311\python.exe"
 set PYTHON_312="C:\Program Files\Python312\python.exe"
 set PYTHON_313="C:\Program Files\Python313\python.exe"
 set PYTHON_314="C:\Program Files\Python314\python.exe"
+set PYTHON=python
 
 rem Run static type checker and verify formatting guidelines
-%PYTHON_314% -m ruff check
+%PYTHON% -m ruff check
 if errorlevel 1 goto error
-%PYTHON_314% -m ruff format --check
+%PYTHON% -m ruff format --check
 if errorlevel 1 goto error
-%PYTHON_314% -m mypy markdown_doc
+%PYTHON% -m mypy markdown_doc
 if errorlevel 1 goto error
 
 rem Run unit tests

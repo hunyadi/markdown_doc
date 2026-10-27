@@ -1,5 +1,5 @@
 """
-Generate Markdown documentation from Python code
+Generate Markdown documentation from Python code.
 
 Copyright 2024-2026, Levente Hunyadi
 
@@ -39,11 +39,7 @@ def import_modules(root_path: Path, scan_path: Path) -> list[ModuleType]:
             dir_names[:] = []
             continue
 
-        recurse_into: list[str] = []
-        for dir_name in dir_names:
-            if not dir_name.startswith("."):
-                recurse_into.append(dir_name)
-        dir_names[:] = recurse_into
+        dir_names[:] = [dir_name for dir_name in dir_names if not dir_name.startswith(".")]
 
         # import self
         base_path = Path(dir_path)
