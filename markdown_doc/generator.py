@@ -889,7 +889,7 @@ class MarkdownGenerator:
                         continue
 
             # required to suppress type checker warnings
-            kls = typing.cast(type, cls)  # type: ignore[redundant-cast]
+            kls = typing.cast(type[Any], cls)
 
             w.print(f"## {self._heading_anchor(class_anchor(kls), safe_name(kls.__name__))}")
             w.print()
@@ -904,7 +904,7 @@ class MarkdownGenerator:
                 else:
                     raise TypeError(f"expected: data-class, enum class or regular class; got: {kls}")
             except Exception as e:
-                kls = typing.cast(type, cls)  # type: ignore[redundant-cast]
+                kls = typing.cast(type[Any], cls)
                 raise ProcessingError(
                     f"error while processing type `{kls.__name__}` in module `{module.__name__}`",
                     obj=kls,
