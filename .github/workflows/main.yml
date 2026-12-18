@@ -6,12 +6,12 @@ on:
     inputs:
       publish-to-github:
         type: boolean
-        description: 'Publish to GitHub'
+        description: "Publish to GitHub"
         required: true
         default: false
       publish-to-pypi:
         type: boolean
-        description: 'Publish to PyPI'
+        description: "Publish to PyPI"
         required: true
         default: false
 
@@ -24,9 +24,9 @@ jobs:
     steps:
       # Fetch source code and install dependencies
       - name: Fetch source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
       - name: Set up build dependencies
         run: |
           python -m pip install --upgrade pip
@@ -37,7 +37,7 @@ jobs:
         run: |
           python -m build
       - name: Save PyPI package as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: distribution-package
           path: dist/**
@@ -56,9 +56,9 @@ jobs:
       PIP_DISABLE_PIP_VERSION_CHECK: 1
     steps:
       - name: Fetch source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Set up build dependencies
@@ -76,18 +76,18 @@ jobs:
     needs: build
 
     permissions:
-      contents: write  # IMPORTANT: mandatory for making GitHub Releases
-      id-token: write  # IMPORTANT: mandatory for Sigstore
+      contents: write # IMPORTANT: mandatory for making GitHub Releases
+      id-token: write # IMPORTANT: mandatory for Sigstore
 
     runs-on: ubuntu-latest
     steps:
       - name: Download the distribution
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: dist/
           merge-multiple: true
       - name: Sign the distribution with Sigstore
-        uses: sigstore/gh-action-sigstore-python@v3.0.0
+        uses: sigstore/gh-action-sigstore-python@v3.5.0
         with:
           inputs: |
             ./dist/*.tar.gz
@@ -112,7 +112,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download the distribution
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: dist/
           merge-multiple: true
