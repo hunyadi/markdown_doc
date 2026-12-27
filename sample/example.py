@@ -324,6 +324,7 @@ class EntityTable:
     :param updated_at: The time the record was created or last modified.
     :param foreign_key: A column with a foreign key to another table.
     :param string_ref: A foreign key written as a string-literal annotation (forward reference).
+    :param typed_key: A forward reference to a key defined with `NewType`.
     :param unique_key: A column with unique values only.
     """
 
@@ -331,6 +332,7 @@ class EntityTable:
     updated_at: datetime
     foreign_key: LookupTable
     string_ref: "LookupTable"
+    typed_key: "MyNewType"
     unique_key: str
 
 

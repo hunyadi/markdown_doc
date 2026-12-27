@@ -174,7 +174,7 @@ class TypeFormatter:
 
         if name.isidentifier():
             context_type = getattr(self.context, name, None)
-            if isinstance(context_type, type) and self.options.type_transform is not None:
+            if isinstance(context_type, (NewType, type)) and self.options.type_transform is not None:
                 return self.options.type_transform(context_type)
             if context_type is not None:
                 return name
