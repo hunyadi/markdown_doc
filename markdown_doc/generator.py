@@ -24,7 +24,7 @@ from docsource.docstring import DocstringSeeAlso, SupportsDoc, check_docstring, 
 from docsource.enumeration import enum_labels
 from docsource.inspection import get_module_classes, get_module_functions, is_type_enum
 
-from .formatter import TypeForm, TypeFormatter, TypeFormatterOptions
+from .formatter import TypeFormatter, TypeFormatterOptions
 from .resolver import ClassResolver, MemberFunctionResolver, MemberResolver, ModuleFunctionResolver, ModuleResolver, Resolver
 
 if sys.version_info >= (3, 15):
