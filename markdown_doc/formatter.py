@@ -13,7 +13,10 @@ from dataclasses import dataclass
 from types import ModuleType, UnionType
 from typing import Any, ForwardRef, Literal, NewType, ParamSpec, TypeGuard, TypeVar, Union, overload
 
-from typing_extensions import TypeForm
+if sys.version_info >= (3, 15):
+    from typing import TypeForm as TypeForm
+else:
+    from typing_extensions import TypeForm as TypeForm
 
 if sys.version_info >= (3, 11):
     from typing import LiteralString as LiteralString

@@ -23,9 +23,8 @@ from typing import Any, NewType, TypeGuard
 from docsource.docstring import DocstringSeeAlso, SupportsDoc, check_docstring, parse_type
 from docsource.enumeration import enum_labels
 from docsource.inspection import get_module_classes, get_module_functions, is_type_enum
-from typing_extensions import TypeForm
 
-from .formatter import TypeFormatter, TypeFormatterOptions
+from .formatter import TypeForm, TypeFormatter, TypeFormatterOptions
 from .resolver import ClassResolver, MemberFunctionResolver, MemberResolver, ModuleFunctionResolver, ModuleResolver, Resolver
 
 
