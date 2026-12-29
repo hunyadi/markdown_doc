@@ -27,6 +27,11 @@ from docsource.inspection import get_module_classes, get_module_functions, is_ty
 from .formatter import TypeForm, TypeFormatter, TypeFormatterOptions
 from .resolver import ClassResolver, MemberFunctionResolver, MemberResolver, ModuleFunctionResolver, ModuleResolver, Resolver
 
+if sys.version_info >= (3, 15):
+    from typing import TypeForm as TypeForm
+else:
+    from typing_extensions import TypeForm as TypeForm
+
 
 def replace_links(text: str) -> str:
     """

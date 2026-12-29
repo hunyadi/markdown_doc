@@ -13,17 +13,17 @@ from dataclasses import dataclass
 from types import ModuleType, UnionType
 from typing import Any, ForwardRef, Literal, NewType, ParamSpec, TypeGuard, TypeVar, Union, overload
 
-if sys.version_info >= (3, 15):
-    from typing import TypeForm as TypeForm
-else:
-    from typing_extensions import TypeForm as TypeForm
-
 if sys.version_info >= (3, 11):
     from typing import LiteralString as LiteralString
     from typing import Self as Self
 else:
     from typing_extensions import LiteralString as LiteralString
     from typing_extensions import Self as Self
+
+if sys.version_info >= (3, 15):
+    from typing import TypeForm as TypeForm
+else:
+    from typing_extensions import TypeForm as TypeForm
 
 T = TypeVar("T")
 
@@ -177,7 +177,7 @@ class TypeFormatter:
 
         if name.isidentifier():
             context_type = getattr(self.context, name, None)
-            if isinstance(context_type, type) and self.options.type_transform is not None:
+            if isinstance(context_type, (NewType, type)) and self.options.type_transform is not None:
                 return self.options.type_transform(context_type)
             if context_type is not None:
                 return name

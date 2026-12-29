@@ -27,12 +27,15 @@ jobs:
         uses: actions/checkout@v7
       - name: Set up Python
         uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
       - name: Set up build dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install ".[dev]"
-
-      # Generate and publish PyPI package
+      - name: Run static type checks
+        run: |
+          PYTHON=python ./check.sh
       - name: Build PyPI package
         run: |
           python -m build
@@ -64,16 +67,18 @@ jobs:
       - name: Set up build dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install ".[dev]"
-      - name: Run static type checks and unit tests
+          python -m pip install "."
+      - name: Run unit tests
         run: |
-          PYTHON=python ./check.sh
+          python check.py
 
   github-release:
     name: GitHub Release signed with Sigstore
 
     if: ${{ inputs.publish-to-github }}
-    needs: build
+    needs:
+      - build
+      - test
 
     permissions:
       contents: write # IMPORTANT: mandatory for making GitHub Releases
@@ -107,9 +112,17 @@ jobs:
     name: Publish release to PyPI
 
     if: ${{ inputs.publish-to-pypi }}
-    needs: build
+    needs:
+      - build
+      - test
 
     runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/markdown-doc
+    permissions:
+      id-token: write # mandatory for trusted publishing
+
     steps:
       - name: Download the distribution
         uses: actions/download-artifact@v8
@@ -118,5 +131,3 @@ jobs:
           merge-multiple: true
       - name: Publish package distribution to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          password: ${{ secrets.PYPI_ID_TOKEN }}

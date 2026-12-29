@@ -6,6 +6,3 @@ PYTHON_EXECUTABLE=${PYTHON:-python3}
 $PYTHON_EXECUTABLE -m ruff check
 $PYTHON_EXECUTABLE -m ruff format --check
 $PYTHON_EXECUTABLE -m mypy markdown_doc
-
-# Run unit tests
-$PYTHON_EXECUTABLE check.py
