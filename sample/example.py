@@ -161,7 +161,8 @@ class SampleClass:
     :param double: A member variable of type `float`.
     :param string: A member variable of type `str`.
     :param enumeration: A member variable with an enumeration type.
-    :param value: A member variable of a compile-time distinct type.
+    :param value: A member variable of a compile-time distinct type defined with `NewType`.
+    :param forward: A member variable with a forward reference to a compile-time distinct type.
     """
 
     boolean: bool
@@ -170,6 +171,7 @@ class SampleClass:
     string: str
     enumeration: EnumType
     value: MyNewType
+    forward: "MyNewType"
 
     def __lt__(self, other: "SampleClass") -> bool:
         """
@@ -208,6 +210,8 @@ class SampleClass:
             "double": self.double,
             "string": self.string,
             "enumeration": self.enumeration.value,
+            "value": self.value,
+            "forward": self.forward,
         }
 
     @staticmethod
@@ -227,6 +231,7 @@ class SampleClass:
             string=typing.cast(str, o["string"]),
             enumeration=EnumType(o["enumeration"]),
             value=MyNewType("value"),
+            forward=MyNewType("forward"),
         )
 
 
@@ -324,7 +329,6 @@ class EntityTable:
     :param updated_at: The time the record was created or last modified.
     :param foreign_key: A column with a foreign key to another table.
     :param string_ref: A foreign key written as a string-literal annotation (forward reference).
-    :param typed_key: A forward reference to a key defined with `NewType`.
     :param unique_key: A column with unique values only.
     """
 
@@ -332,7 +336,6 @@ class EntityTable:
     updated_at: datetime
     foreign_key: LookupTable
     string_ref: "LookupTable"
-    typed_key: "MyNewType"
     unique_key: str
 
 
